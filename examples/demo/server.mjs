@@ -9,7 +9,7 @@
 //   GET  /account           "Signed in as <role>" or "Not signed in"
 //   GET  /api/me            { username, role } or 401
 //   GET  /api/claims        list, filtered by ?status= if given (session required)
-//   POST /api/claims        create { requester } -> 201 claim, Location header set (session required)
+//   POST /api/claims        create { requester } -> 201 claim (session required)
 //   GET  /api/claims/:id    claim or 404 (session required)
 //   DEL  /api/claims/:id    204 or 404 (session required)
 //   GET  /api/flaky/:key    503 for the first 2 calls of each key, then 200 { attempts }
@@ -232,7 +232,7 @@ async function handleApi(request, response, requestUrl) {
       }
       const claim = { id: randomUUID(), requester, status: 'open', createdBy: user.username };
       claims.set(claim.id, claim);
-      sendJson(response, 201, claim, { location: `/api/claims/${claim.id}` });
+      sendJson(response, 201, claim);
       return;
     }
   }

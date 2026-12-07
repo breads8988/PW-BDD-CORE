@@ -61,16 +61,23 @@ const defaultIgnores = [
 export const projectLayers = [
   { name: 'config', pattern: '{project.config.ts,playwright.config.ts,src/config/**}', allow: ['profile'] },
   { name: 'profile', pattern: 'src/ui-profile.ts', allow: [] },
-  // data depends on api (not the other way around): the payload/response shape is defined once,
-  // in src/api/schemas.ts, and a factory imports that type instead of declaring its own.
-  { name: 'data', pattern: 'src/data/**', allow: ['api'] },
-  { name: 'api', pattern: 'src/api/**', allow: ['config'] },
+  // schemas is its own layer (listed before api, which also matches src/api/**, so the file is
+  // classified as schemas): the payload/response shape, with nothing else. data depends on it
+  // for the payload type, instead of declaring its own interface; api depends on it too, but
+  // data and api do not depend on each other.
+  { name: 'schemas', pattern: 'src/api/schemas.ts', allow: [] },
+  { name: 'data', pattern: 'src/data/**', allow: ['schemas'] },
+  { name: 'api', pattern: 'src/api/**', allow: ['config', 'schemas'] },
   { name: 'components', pattern: 'src/components/**', allow: ['profile'] },
   { name: 'pages', pattern: 'src/pages/**', allow: ['components', 'profile', 'config'] },
   { name: 'setup', pattern: 'src/setup/**', allow: ['config', 'profile'] },
-  { name: 'fixtures', pattern: 'src/fixtures/**', allow: ['config', 'profile', 'data', 'api', 'components', 'pages'] },
+  {
+    name: 'fixtures',
+    pattern: 'src/fixtures/**',
+    allow: ['config', 'profile', 'data', 'api', 'schemas', 'components', 'pages'],
+  },
   { name: 'steps', pattern: 'src/steps/**', allow: ['fixtures', 'data'], forbiddenPackages: ['@playwright/test'] },
-  { name: 'tests', pattern: 'tests/**', allow: ['config', 'data', 'api', 'fixtures'] },
+  { name: 'tests', pattern: 'tests/**', allow: ['config', 'data', 'api', 'schemas', 'fixtures'] },
 ];
 
 /** Files allowed to read process.env when layers are on. */

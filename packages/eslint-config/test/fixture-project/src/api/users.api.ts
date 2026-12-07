@@ -1,5 +1,6 @@
 import { baseURL } from '../../project.config';
+import type { UserRole } from './schemas';
 
-export type UserRole = 'member' | 'admin';
+const defaultRole: UserRole = 'member';
 
-export const usersApi = { baseURL };
+export const usersApi = { baseURL, defaultRole };

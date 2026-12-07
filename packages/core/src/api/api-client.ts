@@ -6,10 +6,42 @@ export type HttpMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 type FetchOptions = NonNullable<Parameters<APIRequestContext['fetch']>[1]>;
 
 /**
- * Extra request options, passed straight through to Playwright's own `request.fetch()`:
- * no reinvented encoding, so behavior always matches what Playwright actually sends.
+ * Extra request options. `headers`, `form` and `multipart` are passed straight through to
+ * Playwright's own `request.fetch()`: no reinvented encoding, so behavior always matches what
+ * Playwright actually sends.
  */
-export type RequestOptions = Pick<FetchOptions, 'params' | 'headers' | 'form' | 'multipart'>;
+export interface RequestOptions extends Pick<FetchOptions, 'headers' | 'form' | 'multipart'> {
+  /** Query string params. A key whose value is `undefined` is left out, so a filter stays optional. */
+  params?: Record<string, string | number | boolean | undefined>;
+}
+
+function withoutUndefined(
+  params: Record<string, string | number | boolean | undefined> | undefined,
+): Record<string, string | number | boolean> | undefined {
+  if (params === undefined) {
+    return undefined;
+  }
+  const defined: Record<string, string | number | boolean> = {};
+  for (const [key, value] of Object.entries(params)) {
+    if (value !== undefined) {
+      defined[key] = value;
+    }
+  }
+  return defined;
+}
+
+/** Merges headers case-insensitively: an override named differently in case still replaces the original. */
+function mergeHeaders(base: Record<string, string>, overrides?: Record<string, string>): Record<string, string> {
+  if (overrides === undefined) {
+    return base;
+  }
+  let merged = { ...base };
+  for (const [name, value] of Object.entries(overrides)) {
+    merged = Object.fromEntries(Object.entries(merged).filter(([key]) => key.toLowerCase() !== name.toLowerCase()));
+    merged[name] = value;
+  }
+  return merged;
+}
 
 /** A non-2xx response. The message includes the start of the body, to see why the server refused. */
 export class ApiError extends Error {
@@ -40,7 +72,7 @@ export interface ApiClientOptions {
  * ```ts
  * class ClaimsApi extends ApiClient {
  *   getClaim(id: string) { return this.get(`/api/claims/${id}`, ClaimSchema); }
- *   listClaims(status: string) { return this.get('/api/claims', ClaimListSchema, { params: { status } }); }
+ *   listClaims(status?: string) { return this.get('/api/claims', ClaimListSchema, { params: { status } }); }
  * }
  * ```
  */
@@ -57,11 +89,16 @@ export class ApiClient {
     requestBody?: unknown,
     requestOptions: RequestOptions = {},
   ): Promise<z.infer<Schema>> {
+    if (requestBody !== undefined && (requestOptions.form !== undefined || requestOptions.multipart !== undefined)) {
+      throw new Error('send(): pass a JSON body or { form } / { multipart }, not both');
+    }
+
     const maxRetries = method === 'GET' ? (this.options.getRetries ?? 2) : 0;
     const retryDelayMs = this.options.retryDelayMs ?? 200;
     const authHeaders: Record<string, string> =
       this.options.token === undefined ? {} : { Authorization: `Bearer ${this.options.token}` };
-    const headers = { ...authHeaders, ...requestOptions.headers };
+    const headers = mergeHeaders(authHeaders, requestOptions.headers);
+    const params = withoutUndefined(requestOptions.params);
 
     // form / multipart and a JSON body are mutually exclusive in Playwright's own fetch().
     const body =
@@ -72,7 +109,7 @@ export class ApiClient {
           : { data: requestBody };
 
     for (let attempt = 0; ; attempt++) {
-      const response = await this.request.fetch(url, { method, headers, params: requestOptions.params, ...body });
+      const response = await this.request.fetch(url, { method, headers, params, ...body });
 
       const isServerError = response.status() >= 500;
       if (isServerError && attempt < maxRetries) {

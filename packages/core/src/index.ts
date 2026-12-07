@@ -32,4 +32,4 @@ export { need } from './fixtures/need';
 
 // API
 export { ApiClient, ApiError, type ApiClientOptions, type HttpMethod, type RequestOptions } from './api/api-client';
-export { path } from './api/path';
+export { urlPath } from './api/url-path';

@@ -1,7 +1,14 @@
-import { ApiError, loginWithApi } from '@breads8988/pw-core';
+import { z } from 'zod';
+import { ApiClient, ApiError, loginWithApi } from '@breads8988/pw-core';
 import { test, expect } from '../../src/fixtures';
 import { ClaimsApi } from '../../src/api/claims.api';
 import project from '../../project.config';
+
+class ThrowawayApi extends ApiClient {
+  conflictingBody() {
+    return this.post('/api/contact', { name: 'x' }, z.unknown(), { form: { name: 'x' } });
+  }
+}
 
 // API tests use the same fixtures and the same role tags as the BDD scenarios.
 
@@ -61,6 +68,20 @@ test.describe('RequestOptions', () => {
 
     const closedClaims = await claimsApi.listClaims('closed');
     expect(closedClaims).toEqual([]);
+  });
+
+  test('params: no status returns every claim (undefined is left out, not sent as "status=undefined")', {
+    tag: '@admin',
+  }, async ({ claimsApi, createClaim }) => {
+    await createClaim({ requester: 'No Filter Test' });
+
+    const allClaims = await claimsApi.listClaims();
+    expect(allClaims.length).toBeGreaterThan(0);
+  });
+
+  test('send(): a body together with form or multipart throws', { tag: '@admin' }, async ({ request }) => {
+    const api = new ThrowawayApi(request);
+    await expect(api.conflictingBody()).rejects.toThrow('pass a JSON body or { form } / { multipart }, not both');
   });
 
   test('form: submitContact sends application/x-www-form-urlencoded', async ({ claimsApi }) => {

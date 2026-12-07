@@ -15,6 +15,7 @@ const expectedRulesByFile = {
   'src/api/bad-imports-data.ts': ['boundaries/dependencies'],
   'src/data/bad-imports-profile.ts': ['boundaries/dependencies'],
   'src/data/bad-imports-config.ts': ['boundaries/dependencies'],
+  'src/data/bad-imports-api.ts': ['boundaries/dependencies'],
   'src/pages/bad-xpath-string.page.ts': ['no-restricted-syntax'],
   'src/pages/bad-xpath-template.page.ts': ['no-restricted-syntax'],
   'src/data/bad-reads-env.ts': ['no-restricted-syntax'],
