@@ -61,8 +61,10 @@ const defaultIgnores = [
 export const projectLayers = [
   { name: 'config', pattern: '{project.config.ts,playwright.config.ts,src/config/**}', allow: ['profile'] },
   { name: 'profile', pattern: 'src/ui-profile.ts', allow: [] },
-  { name: 'data', pattern: 'src/data/**', allow: [] },
-  { name: 'api', pattern: 'src/api/**', allow: ['config', 'data'] },
+  // data depends on api (not the other way around): the payload/response shape is defined once,
+  // in src/api/schemas.ts, and a factory imports that type instead of declaring its own.
+  { name: 'data', pattern: 'src/data/**', allow: ['api'] },
+  { name: 'api', pattern: 'src/api/**', allow: ['config'] },
   { name: 'components', pattern: 'src/components/**', allow: ['profile'] },
   { name: 'pages', pattern: 'src/pages/**', allow: ['components', 'profile', 'config'] },
   { name: 'setup', pattern: 'src/setup/**', allow: ['config', 'profile'] },

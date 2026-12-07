@@ -52,6 +52,28 @@ test.describe('ApiClient', () => {
   });
 });
 
+test.describe('RequestOptions', () => {
+  test('params: listClaims filters by status (query string)', { tag: '@admin' }, async ({ claimsApi, createClaim }) => {
+    await createClaim({ requester: 'Filter Test' });
+
+    const openClaims = await claimsApi.listClaims('open');
+    expect(openClaims.length).toBeGreaterThan(0);
+
+    const closedClaims = await claimsApi.listClaims('closed');
+    expect(closedClaims).toEqual([]);
+  });
+
+  test('form: submitContact sends application/x-www-form-urlencoded', async ({ claimsApi }) => {
+    const result = await claimsApi.submitContact({ name: 'Jane', email: 'jane@example.com' });
+    expect(result.received).toEqual({ name: 'Jane', email: 'jane@example.com' });
+  });
+
+  test('multipart: uploadFile sends a file', async ({ claimsApi }) => {
+    const result = await claimsApi.uploadFile('notes.txt', 'hello world');
+    expect(result).toEqual({ filename: 'notes.txt', size: 11 });
+  });
+});
+
 test.describe('loginWithApi', () => {
   test('logs in through the API and keeps the session cookie', async ({ playwright }) => {
     const requestContext = await playwright.request.newContext({ baseURL: project.baseURL });

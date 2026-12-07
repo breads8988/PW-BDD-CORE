@@ -12,6 +12,7 @@ const expectedRulesByFile = {
   'src/steps/bad-imports-playwright.steps.ts': ['no-restricted-imports'],
   'src/pages/bad-imports-api.page.ts': ['boundaries/dependencies'],
   'src/api/bad-imports-page.ts': ['boundaries/dependencies'],
+  'src/api/bad-imports-data.ts': ['boundaries/dependencies'],
   'src/data/bad-imports-profile.ts': ['boundaries/dependencies'],
   'src/data/bad-imports-config.ts': ['boundaries/dependencies'],
   'src/pages/bad-xpath-string.page.ts': ['no-restricted-syntax'],

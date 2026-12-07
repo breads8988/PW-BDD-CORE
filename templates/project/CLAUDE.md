@@ -16,8 +16,8 @@ The core gives config, login, fixtures, components and the API client: use them,
 | fixtures | `src/fixtures` | pages, components, api, data, config, profile |
 | pages | `src/pages` | components, profile, config |
 | components | `src/components` | profile |
-| api | `src/api` | data, config |
-| data | `src/data` | nothing |
+| api | `src/api` | config |
+| data | `src/data` | api |
 | tests | `tests` | fixtures, api, data, config |
 | config | `project.config.ts`, `playwright.config.ts`, `src/config` | profile |
 
@@ -38,7 +38,14 @@ The core gives config, login, fixtures, components and the API client: use them,
 - Find elements through `this.ui` (field, button, dialog, message...) or the core components (`Form`, `Table`, `Alert`).
   If the app's markup differs, change `src/ui-profile.ts`, not the page.
 - API: one class per area extending `ApiClient`; every response parsed with a schema in `src/api/schemas.ts`.
-- Test data: factories in `src/data`; create data through the API in a Given step, with a `withCleanup` fixture.
+  `src/api/schemas.ts` holds both the request and the response schema — a payload's type always comes from
+  there (`z.infer<...>`), never a hand-written interface. A path param is a parameter of the method
+  (`path('/api/orders/:id', { id })`, from `@breads8988/pw-core`); a query string is a typed object
+  (`{ params: query }`); a form or file upload is `{ form: {...} }` / `{ multipart: {...} }` — see `RequestOptions`.
+- Test data: factories in `src/data/*.factory.ts` (default valid object + `overrides`), typed from the schema
+  in `src/api/schemas.ts` — so `data` is the one layer allowed to import from `api`, not the other way round.
+  A payload that is large and fixed (not meant to vary per test) is a `.json` file in `src/data/payloads/`
+  instead of a factory; create data through the API in a Given step, with a `withCleanup` fixture.
 - Gherkin: business language, 3-5 steps per scenario, Given is state, Then is an observable result.
 - Login role: tag a feature, scenario or test with `@admin` / `@user` (the roles in `project.config.ts`).
   No role tag: logged out. Only one role tag per test.

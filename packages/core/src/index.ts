@@ -31,4 +31,5 @@ export { withCleanup } from './fixtures/with-cleanup';
 export { need } from './fixtures/need';
 
 // API
-export { ApiClient, ApiError, type ApiClientOptions, type HttpMethod } from './api/api-client';
+export { ApiClient, ApiError, type ApiClientOptions, type HttpMethod, type RequestOptions } from './api/api-client';
+export { path } from './api/path';
