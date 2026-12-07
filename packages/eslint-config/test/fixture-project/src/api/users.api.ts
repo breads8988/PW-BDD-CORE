@@ -1,4 +1,6 @@
 import { baseURL } from '../../project.config';
-import { buildUser } from '../data/user.factory';
+import type { UserRole } from './schemas';
 
-export const usersApi = { baseURL, user: buildUser('Jane') };
+const defaultRole: UserRole = 'member';
+
+export const usersApi = { baseURL, defaultRole };

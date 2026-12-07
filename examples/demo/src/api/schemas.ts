@@ -14,8 +14,13 @@ export const ClaimSchema = z.object({
 });
 export type Claim = z.infer<typeof ClaimSchema>;
 
-export interface NewClaim {
-  requester: string;
-}
+export const NewClaimSchema = z.object({ requester: z.string() });
+export type NewClaim = z.infer<typeof NewClaimSchema>;
 
 export const FlakyResultSchema = z.object({ attempts: z.number() });
+
+export const ContactRequestSchema = z.object({ name: z.string(), email: z.string() });
+export type ContactRequest = z.infer<typeof ContactRequestSchema>;
+export const ContactResponseSchema = z.object({ received: ContactRequestSchema });
+
+export const UploadResultSchema = z.object({ filename: z.string(), size: z.number() });

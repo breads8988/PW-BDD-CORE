@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { authFileFor, defineProject, need, resolveRole, withCleanup } from '@breads8988/pw-core';
+import { authFileFor, defineProject, need, resolveRole, urlPath, withCleanup } from '@breads8988/pw-core';
 import project from '../../project.config';
 
 // Unit tests of the core helpers that decide things without a browser.
@@ -47,6 +47,30 @@ test.describe('need', () => {
 
   test('throws a clear error when it is not set', () => {
     expect(() => { need(undefined, 'claimId'); }).toThrow('ctx.claimId is not set');
+  });
+});
+
+test.describe('urlPath', () => {
+  test('encodes special characters', () => {
+    expect(urlPath('/files/:name', { name: 'a/b c?' })).toBe('/files/a%2Fb%20c%3F');
+  });
+
+  test('a missing param throws', () => {
+    expect(() => urlPath('/orders/:id', {})).toThrow('missing param "id"');
+  });
+
+  test('an unused param throws', () => {
+    expect(() => urlPath('/orders/:id', { id: 'CL-001', status: 'open' })).toThrow('unused param(s): status');
+  });
+
+  test('a port in an absolute URL is left intact', () => {
+    expect(urlPath('http://localhost:8080/orders/:id', { id: 'CL-001' })).toBe(
+      'http://localhost:8080/orders/CL-001',
+    );
+  });
+
+  test('":toString" with {} throws instead of returning the inherited method', () => {
+    expect(() => urlPath('/users/:toString', {})).toThrow('missing param "toString"');
   });
 });
 

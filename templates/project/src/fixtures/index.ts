@@ -1,8 +1,7 @@
 import { createTest, withCleanup } from '@breads8988/pw-core';
 import project from '../../project.config';
 import { OrdersApi } from '../api/orders.api';
-import type { Order } from '../api/schemas';
-import type { NewOrder } from '../data/order.factory';
+import type { Order, NewOrder } from '../api/schemas';
 import { OrderDetailPage } from '../pages/order-detail.page';
 
 /** State shared between the steps of one scenario. Read it with need(ctx.orderId, 'orderId'). */

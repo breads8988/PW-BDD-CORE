@@ -33,7 +33,7 @@ export default createConfig(project);
 | UI | `UiProfile`, `defaultProfile`, `defineProfile`, `nativeSelect`, `labelText`, `Form`, `Table`, `Alert`, `BasePage`, `step` |
 | Project | `defineProject`, `createConfig`, `registerAuthSetup`, `loginWithUi`, `loginWithApi` |
 | Fixtures | `createTest`, `resolveRole`, `authFileFor`, `withCleanup`, `need` |
-| API | `ApiClient`, `ApiError` |
+| API | `ApiClient`, `ApiError`, `urlPath`, `RequestOptions` |
 
 Start a new project from the template and read the full guide in the
 [repository](https://github.com/breads8988/PW-BDD-CORE#readme).
