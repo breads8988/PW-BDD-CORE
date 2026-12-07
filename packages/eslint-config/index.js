@@ -65,7 +65,9 @@ export const projectLayers = [
   // classified as schemas): the payload/response shape, with nothing else. data depends on it
   // for the payload type, instead of declaring its own interface; api depends on it too, but
   // data and api do not depend on each other.
-  { name: 'schemas', pattern: 'src/api/schemas.ts', allow: [] },
+  // {.ts,/**}: a single src/api/schemas.ts today, or a src/api/schemas/ folder once a project
+  // outgrows one file — either way still classified as schemas, not api.
+  { name: 'schemas', pattern: 'src/api/schemas{.ts,/**}', allow: [] },
   { name: 'data', pattern: 'src/data/**', allow: ['schemas'] },
   { name: 'api', pattern: 'src/api/**', allow: ['config', 'schemas'] },
   { name: 'components', pattern: 'src/components/**', allow: ['profile'] },
