@@ -2,10 +2,14 @@ import { z } from 'zod';
 import { ApiClient, urlPath } from '@breads8988/pw-core';
 import { OrderSchema, type NewOrder } from './schemas';
 
-/** A typed query object: pass only the filters a call actually uses. */
-export interface OrderListQuery extends Record<string, string | number | boolean | undefined> {
+/**
+ * A typed query object: pass only the filters a call actually uses.
+ * Keep it a `type`, not an `interface`: a type alias can be passed as `params` as it is, and a typo
+ * such as `{ stauts: 'open' }` is still a compile error (`extends Record<...>` would accept any key).
+ */
+export type OrderListQuery = {
   status?: string;
-}
+};
 
 // One method per endpoint. Every response is parsed with its schema.
 // A path param is a parameter of the method; a query object is typed (OrderListQuery above).
