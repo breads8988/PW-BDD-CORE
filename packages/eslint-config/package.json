@@ -1,6 +1,6 @@
 {
   "name": "@breads8988/eslint-config",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Shared ESLint rules for the core and all projects",
   "license": "UNLICENSED",
   "repository": {
